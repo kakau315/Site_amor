@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lisboa</title>
+  <style>
+    :root{
+      --bg:#030303;
+      --fg:#f7f3ed;
+      --orange:#ff6a00;
+      --soft:#d8d0c8;
+      --shadow: 0 0 22px rgba(255,106,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;background:#111;color:var(--fg);font-family:Inter,Arial,Helvetica,sans-serif;overflow:hidden}
+    body{display:grid;place-items:center}
+    .phone{
+      position:relative;
+      width:min(100vw,56.25vh);
+      height:min(177.78vw,100vh);
+      max-width:480px;
+      max-height:853px;
+      background:var(--bg);
+      overflow:hidden;
+      border-radius:24px;
+      box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.08);
+      isolation:isolate;
+    }
+    .grain,.vignette,.scanlines{position:absolute;inset:0;pointer-events:none;z-index:20}
+    .grain{opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");mix-blend-mode:screen;animation:grain 1s steps(4) infinite}
+    .vignette{box-shadow:inset 0 0 140px #000, inset 0 0 40px #000;z-index:22}
+    .scanlines{opacity:.08;background:repeating-linear-gradient(to bottom,transparent 0 4px,rgba(255,255,255,.4) 5px);z-index:21}
+    @keyframes grain{to{transform:translate3d(-2%,1%,0)}}
+
+    .stage{position:absolute;inset:0;display:grid;place-items:center;padding:42px;text-align:center;z-index:5}
+    .line{position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);opacity:0;filter:blur(10px);line-height:.95;letter-spacing:-.04em;text-wrap:balance;text-transform:none;text-shadow:0 4px 28px rgba(0,0,0,.65)}
+    .line.active{opacity:1;filter:blur(0);animation:lineIn var(--in,.45s) cubic-bezier(.2,.9,.2,1) both, lineOut .45s ease both var(--out,2.6s)}
+    @keyframes lineIn{0%{opacity:0;transform:translateY(-46%) scale(.82) rotate(var(--rot,0deg));filter:blur(18px)}60%{opacity:1;transform:translateY(-50%) scale(1.07) rotate(0);filter:blur(0)}100%{opacity:1;transform:translateY(-50%) scale(1)}}
+    @keyframes lineOut{to{opacity:0;transform:translateY(-54%) scale(1.08);filter:blur(10px)}}
+
+    .serif{font-family:Georgia,'Times New Roman',serif;font-weight:600;font-size:clamp(36px,10vw,82px);text-transform:uppercase;letter-spacing:-.06em}
+    .chunky{font-weight:950;font-size:clamp(38px,11vw,92px);text-transform:uppercase;letter-spacing:-.08em}
+    .small{font-size:clamp(22px,6vw,46px);font-weight:700;letter-spacing:-.04em}
+    .whisper{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,8vw,66px);letter-spacing:-.07em}
+    .orange{color:var(--orange);text-shadow:var(--shadow)}
+    .cream{color:var(--fg)}
+    .lower{font-size:.62em;text-transform:none;font-weight:500;letter-spacing:-.04em}
+    .word{display:inline-block;margin:0 .08em;opacity:0;animation:wordPop .65s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(var(--i)*70ms)}
+    @keyframes wordPop{0%{opacity:0;transform:translateY(26px) scale(.7) rotate(-2deg);filter:blur(8px)}70%{opacity:1;transform:translateY(-5px) scale(1.08);filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
+    .glitch.active{animation:glitchIn .55s steps(2) both, lineOut .4s ease both var(--out,2.6s)}
+    @keyframes glitchIn{0%{opacity:0;clip-path:inset(50% 0 40% 0);transform:translate(-16px,-50%) scale(.9)}20%{opacity:1;clip-path:inset(10% 0 70% 0);transform:translate(12px,-50%) scale(1.05)}40%{clip-path:inset(65% 0 5% 0);transform:translate(-7px,-50%) scale(.98)}60%,100%{clip-path:inset(0);transform:translateY(-50%) scale(1)}}
+    .tinyMark{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;opacity:.35;text-transform:uppercase;z-index:10}
+    .water{position:absolute;right:20px;bottom:28px;font-size:11px;opacity:.6;text-align:left;z-index:10}.water b{display:block;font-size:16px;letter-spacing:-.05em}
+
+    .decor{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:.35s ease}
+    .decor.active{opacity:1}
+    .flowers svg{position:absolute;left:-10px;top:24px;width:44%;filter:grayscale(1) contrast(1.2);opacity:.95;animation:float 6s ease-in-out infinite}
+    .eyes svg{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:56%;opacity:.95;filter:drop-shadow(0 0 10px rgba(255,255,255,.28));animation:blink 4s infinite}
+    .hearts .heart{position:absolute;width:12px;height:12px;background:var(--orange);transform:rotate(45deg);filter:drop-shadow(0 0 10px rgba(255,106,0,.6));animation:rise 4s linear infinite;opacity:.85}
+    .heart:before,.heart:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--orange)}
+    .heart:before{left:-6px}.heart:after{top:-6px}
+    @keyframes float{50%{transform:translateY(18px) rotate(-2deg)}}
+    @keyframes blink{0%,92%,100%{opacity:.95;transform:translateX(-50%) scaleY(1)}94%,96%{opacity:.6;transform:translateX(-50%) scaleY(.08)}}
+    @keyframes rise{0%{bottom:-10%;transform:translateX(0) rotate(45deg) scale(.7);opacity:0}15%{opacity:.8}100%{bottom:110%;transform:translateX(var(--drift)) rotate(45deg) scale(1.2);opacity:0}}
+    .flash{position:absolute;inset:0;background:var(--fg);z-index:1;opacity:0;transition:.2s}.flash.on{opacity:1}.flash.on ~ .stage .line{color:#080808;text-shadow:none}.flash.on ~ .decor{filter:invert(1)}
+    .pulseRing{position:absolute;left:50%;top:50%;width:38vmin;height:38vmin;border:1px solid rgba(255,106,0,.28);border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;z-index:1}.pulseRing.on{animation:ring 1.2s ease-out infinite}@keyframes ring{0%{opacity:.8;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.8)}}
+
+    .intro{position:absolute;inset:0;display:grid;place-items:center;padding:32px;background:radial-gradient(circle at 50% 30%,rgba(255,106,0,.2),transparent 28%),#020202;z-index:50;text-align:center;transition:.6s ease}.intro.hide{opacity:0;pointer-events:none;filter:blur(15px)}
+    .intro h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(44px,12vw,78px);letter-spacing:-.08em;margin:0;text-transform:uppercase}.intro p{opacity:.78;margin:10px 0 22px;font-size:14px;line-height:1.5}.intro button,.intro label{display:inline-block;border:0;border-radius:999px;background:var(--fg);color:#050505;padding:13px 20px;font-weight:800;cursor:pointer;box-shadow:0 12px 35px rgba(255,255,255,.15)}.intro label{margin-top:10px;background:#1c1c1c;color:var(--fg);border:1px solid rgba(255,255,255,.16)}.intro input{display:none}.hint{position:absolute;left:18px;right:18px;bottom:18px;font-size:11px;opacity:.42;line-height:1.35}
+    .progress{position:absolute;left:0;bottom:0;height:3px;background:var(--orange);width:0;z-index:60;box-shadow:var(--shadow)}
+  </style>
+</head>
+<body>
+  <main class="phone" id="phone">
+    <audio id="audio" src="lisboa.mp3" preload="auto"></audio>
+    <div class="intro" id="intro">
+      <div>
+        <h1>Lisboa</h1>
+        <p><br> <b></b> </p>
+        <button id="start">começar</button><br>
+        <label>escolher áudio <input id="file" type="file" accept="audio/*"></label>
+      </div>
+      <div class="hint">Dica: aperte F11 ou coloque em tela cheia</div>
+    </div>
+
+    <div class="flash" id="flash"></div>
+    <div class="pulseRing" id="ring"></div>
+    <section class="decor flowers" id="flowers">
+      <svg viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#fff" stroke-width="2" opacity=".9">
+          <path d="M44 128C80 94 91 67 77 32M81 93c30-7 58-3 82 15M79 95c-23 32-28 63-16 94"/>
+          <g fill="#fff">
+            <circle cx="48" cy="122" r="9"/><ellipse cx="34" cy="120" rx="17" ry="8"/><ellipse cx="59" cy="110" rx="8" ry="17" transform="rotate(33 59 110)"/><ellipse cx="57" cy="137" rx="8" ry="17" transform="rotate(-32 57 137)"/>
+            <circle cx="82" cy="83" r="7"/><ellipse cx="68" cy="78" rx="14" ry="7"/><ellipse cx="92" cy="75" rx="7" ry="14" transform="rotate(33 92 75)"/><ellipse cx="88" cy="96" rx="7" ry="14" transform="rotate(-32 88 96)"/>
+            <circle cx="158" cy="107" r="8"/><ellipse cx="145" cy="101" rx="16" ry="7"/><ellipse cx="168" cy="99" rx="7" ry="15" transform="rotate(33 168 99)"/><ellipse cx="166" cy="120" rx="7" ry="15" transform="rotate(-32 166 120)"/>
+          </g>
+        </g>
+      </svg>
+    </section>
+    <section class="decor eyes" id="eyes">
+      <svg viewBox="0 0 310 120" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#fff" stroke-width="3">
+          <path d="M20 60c38-42 84-42 122 0-38 42-84 42-122 0Z"/><path d="M168 60c38-42 84-42 122 0-38 42-84 42-122 0Z"/>
+          <circle cx="81" cy="60" r="22"/><circle cx="229" cy="60" r="22"/><circle cx="81" cy="60" r="8" fill="#fff"/><circle cx="229" cy="60" r="8" fill="#fff"/>
+          <path d="M53 19 43 4M75 14 72 0M100 16l8-15M202 16l-8-15M226 14l3-14M253 19l10-15" opacity=".7"/>
+        </g>
+      </svg>
+    </section>
+    <section class="decor hearts" id="hearts"></section>
+    <section class="stage" id="stage"></section>
+    <div class="tinyMark"></div>
+    <div class="water"><b>♡</b></div>
+    <div class="grain"></div><div class="scanlines"></div><div class="vignette"></div><div class="progress" id="progress"></div>
+  </main>
+
+<script>
+
+// =============================================================
+// TIMELINE ARRUMADA
+// Base aproximada para a versão de estúdio de 3:39.
+// at = segundo em que a linha aparece; duration = quanto tempo fica.
+// orange = palavras em laranja, começando em 0.
+// decor: "flowers", "eyes", "hearts" ou "none".
+// layout: "serif", "chunky", "whisper" ou "small".
+// Ajuste +0.5 ou -0.5 nos `at` se seu MP3 tiver intro/corte diferente.
+// =============================================================
+const TIMELINE = [
+  { at: 0.8, duration: 4.4, text: "Eu vejo tua cara e teu querer perverso", layout:"serif", decor:"flowers", orange:[0, 2] },
+  { at: 6.0, duration: 4.2, text: "A gente fica bem aqui no chão da sala", layout:"chunky", decor:"none", orange:[0, 5] },
+  { at: 11.1, duration: 4.4, text: "Eu te queria a vida toda, te confesso", layout:"whisper", decor:"none", orange:[2, 4] },
+  { at: 16.4, duration: 5.0, text: "Por mim, a gente nem precisa mais da estrada", layout:"chunky", decor:"hearts", orange:[0, 1], flash:true },
+  { at: 23.0, duration: 4.4, text: "Eu vejo você longe e quero você perto", layout:"serif", decor:"none", orange:[0, 3, 6] },
+  { at: 28.2, duration: 4.6, text: "Fica na minha sombra, eu posso ser teu rastro", layout:"serif", decor:"eyes", orange:[0, 3] },
+  { at: 33.9, duration: 4.4, text: "Não quero tu na linha, Vivo, morto ou Claro", layout:"small", decor:"hearts", orange:[1, 2], glitch:true },
+  { at: 39.2, duration: 3.1, text: "Eu quero tu na minha boca", layout:"chunky", decor:"none", orange:[3, 5] },
+  { at: 43.0, duration: 2.5, text: "E a minha boca", layout:"serif", decor:"flowers", orange:[3], flash:true },
+  { at: 45.9, duration: 2.4, text: "quer você", layout:"chunky", decor:"hearts", orange:[0, 1] },
+  { at: 49.0, duration: 2.3, text: "quer você", layout:"chunky", decor:"hearts", orange:[0, 1] },
+  { at: 52.3, duration: 3.4, text: "Diga pra mim que é real", layout:"small", decor:"none", orange:[4] },
+  { at: 56.4, duration: 3.7, text: "Que eu te prometo meu melhor", layout:"small", decor:"hearts", orange:[3, 5] },
+  { at: 60.8, duration: 3.9, text: "Fala pra mim o que eu quero ouvir", layout:"small", decor:"eyes", orange:[0, 7] },
+  { at: 65.5, duration: 3.8, text: "Que tu sentiu o que eu senti", layout:"small", decor:"hearts", orange:[2, 6], flash:true },
+  { at: 72.2, duration: 4.4, text: "Eu vejo tua cara, o teu querer perverso", layout:"serif", decor:"flowers", orange:[0, 2] },
+  { at: 77.5, duration: 4.2, text: "A gente fica bem aqui no chão da sala", layout:"chunky", decor:"none", orange:[0, 5] },
+  { at: 82.7, duration: 4.4, text: "Eu te queria a vida toda, te confesso", layout:"whisper", decor:"none", orange:[2, 4] },
+  { at: 88.0, duration: 5.0, text: "Por mim, a gente nem precisa mais da estrada", layout:"chunky", decor:"hearts", orange:[0, 1], flash:true },
+  { at: 94.5, duration: 4.4, text: "Eu vejo você longe e quero você perto", layout:"serif", decor:"none", orange:[0, 3, 6] },
+  { at: 99.8, duration: 4.6, text: "Fica na minha sombra, eu posso ser teu rastro", layout:"serif", decor:"eyes", orange:[0, 3] },
+  { at: 105.4, duration: 4.5, text: "Não quero tu na linha, Vivo, morto ou Claro", layout:"small", decor:"hearts", orange:[1, 2], glitch:true },
+  { at: 110.8, duration: 3.1, text: "Eu quero tu na minha boca", layout:"chunky", decor:"none", orange:[3, 5] },
+  { at: 114.7, duration: 3.6, text: "E a minha boca quer você", layout:"chunky", decor:"flowers", orange:[4], flash:true },
+  { at: 121.0, duration: 2.5, text: "Quer você", layout:"chunky", decor:"hearts", orange:[0, 1] },
+  { at: 124.3, duration: 3.5, text: "Diga pra mim que é real", layout:"small", decor:"none", orange:[4] },
+  { at: 128.5, duration: 3.8, text: "Que eu te prometo meu melhor", layout:"small", decor:"hearts", orange:[3, 5] },
+  { at: 133.1, duration: 4.0, text: "Fala pra mim o que eu quero ouvir", layout:"small", decor:"eyes", orange:[0, 7] },
+  { at: 137.9, duration: 4.0, text: "Que tu sentiu o que eu senti", layout:"small", decor:"hearts", orange:[2, 6], flash:true },
+  { at: 145.4, duration: 5.0, text: "Me diga agora, por favor", layout:"whisper", decor:"none", orange:[1, 2] },
+  { at: 151.2, duration: 5.1, text: "Que eu vou correndo te abraçar", layout:"serif", decor:"hearts", orange:[4, 5] },
+  { at: 157.1, duration: 5.2, text: "Te quero tanto, é quase dor", layout:"chunky", decor:"none", orange:[1, 5], flash:true },
+  { at: 163.3, duration: 5.0, text: "É com você que eu quero estar", layout:"serif", decor:"eyes", orange:[3, 6] },
+  { at: 170.5, duration: 4.0, text: "Se for por mim, vai ser assim", layout:"small", decor:"none", orange:[0, 3] },
+  { at: 175.4, duration: 3.8, text: "É só você querer", layout:"chunky", decor:"hearts", orange:[2, 3] },
+  { at: 181.4, duration: 4.2, text: "Pra gente, enfim, se amar", layout:"serif", decor:"flowers", orange:[4, 5], flash:true },
+  { at: 187.0, duration: 4.2, text: "Pra gente, enfim, se amar", layout:"serif", decor:"flowers", orange:[4, 5] },
+  { at: 193.0, duration: 4.2, text: "Pra gente, enfim, se amar", layout:"serif", decor:"hearts", orange:[4, 5] },
+  { at: 199.6, duration: 5.2, text: "Pra gente, enfim, se amar", layout:"chunky", decor:"hearts", orange:[4, 5], flash:true },
+  { at: 209.8, duration: 7.8, text: "mensagem sua pra ela", layout:"whisper", decor:"hearts", orange:[0] }
+];
+
+const stage = document.getElementById('stage');
+const audio = document.getElementById('audio');
+const intro = document.getElementById('intro');
+const progress = document.getElementById('progress');
+const flash = document.getElementById('flash');
+const ring = document.getElementById('ring');
+const decors = {
+  flowers: document.getElementById('flowers'),
+  eyes: document.getElementById('eyes'),
+  hearts: document.getElementById('hearts')
+};
+let currentIndex = -1;
+let startedAt = 0;
+let manualMode = false;
+
+function buildHearts(){
+  const wrap = decors.hearts;
+  for(let i=0;i<18;i++){
+    const h=document.createElement('span');
+    h.className='heart';
+    h.style.left = Math.random()*100+'%';
+    h.style.animationDelay = (Math.random()*4)+'s';
+    h.style.animationDuration = (3+Math.random()*4)+'s';
+    h.style.setProperty('--drift', ((Math.random()*120)-60)+'px');
+    wrap.appendChild(h);
+  }
+}
+buildHearts();
+
+function wordHTML(text, orange=[]){
+  return text.split(/\s+/).map((w,i)=>`<span class="word ${orange.includes(i)?'orange':''}" style="--i:${i}">${w}</span>`).join(' ');
+}
+
+function showLine(item){
+  stage.innerHTML='';
+  Object.values(decors).forEach(d=>d.classList.remove('active'));
+  if(item.decor && decors[item.decor]) decors[item.decor].classList.add('active');
+  flash.classList.toggle('on', !!item.flash);
+  ring.classList.add('on');
+  setTimeout(()=>ring.classList.remove('on'), 900);
+
+  const el=document.createElement('div');
+  el.className = `line active ${item.layout || 'serif'} ${item.glitch?'glitch':''}`;
+  el.style.setProperty('--out', Math.max(.4, item.duration-.45)+'s');
+  el.style.setProperty('--rot', (Math.random()*6-3)+'deg');
+  el.innerHTML = wordHTML(item.text, item.orange || []);
+  stage.appendChild(el);
+}
+
+function tick(){
+  const t = manualMode ? (performance.now()-startedAt)/1000 : audio.currentTime;
+  const idx = TIMELINE.findIndex((x,i)=> t>=x.at && t < x.at+x.duration && i!==currentIndex);
+  if(idx !== -1){
+    currentIndex = idx;
+    showLine(TIMELINE[idx]);
+  }
+  const end = Math.max(...TIMELINE.map(x=>x.at+x.duration), audio.duration || 1);
+  progress.style.width = Math.min(100, (t/end)*100)+'%';
+  requestAnimationFrame(tick);
+}
+
+async function start(){
+  intro.classList.add('hide');
+  startedAt = performance.now();
+  try{
+    await audio.play();
+    manualMode = false;
+  }catch(e){
+    manualMode = true;
+  }
+  if(document.documentElement.requestFullscreen){
+    document.getElementById('phone').requestFullscreen?.().catch(()=>{});
+  }
+}
+
+document.getElementById('start').addEventListener('click', start);
+document.getElementById('file').addEventListener('change', e=>{
+  const file=e.target.files[0];
+  if(file) audio.src = URL.createObjectURL(file);
+});
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
